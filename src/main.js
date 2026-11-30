@@ -606,7 +606,7 @@ function cancelRoomTransition() {
     document.querySelectorAll('#modes button').forEach(b => {
       b.classList.toggle(
         'active',
-        b.textContent === currentInteriorMode
+        b.dataset.action === currentInteriorMode
       );
     });
   }
@@ -1489,12 +1489,45 @@ const descriptions = {
 
 
 
+//1.10 version
+const interiorInfo = {
+  LIVING: [
+    'Home Version',
+    'Designed for homes and everyday life, the home version is compact, easy to use, and made to fit into limited living spaces. It can include foldaway partitions, lighting and environmental control modules, plant care features, and equipment for exercise or relaxation. The modules can be stored away or used as ordinary furnishings, then rearranged into a dedicated activity space when needed. This version explores how people can make room for rest, entertainment, gardening, and exercise at home.'
+  ],
+
+  GARDEN: [
+    'Community Version',
+    'The community version uses more structural and activity modules and can be installed in community centres, schools, or public spaces. It can serve people of different ages and interests, transforming as needed into a workshop, growing area, exhibition space, sports area, or small performance venue. Compared with the home version, it places greater emphasis on shared equipment, accessibility, group activities, and flexible scheduling, allowing different organizations to use the same facilities.'
+  ],
+
+  FITNESS: [
+    'Large-Scale Venue Version',
+    'Designed for parks, tourist destinations, and large cultural or recreation venues, this version can connect multiple spatial units to create distinct themed areas and activity zones. Operators can rearrange the space according to the season, visitor needs, or planned events—for example, creating indoor alternatives to outdoor activities, plant experiences, sports areas, or cultural spaces. This allows a venue to offer different experiences throughout the year instead of relying on a single seasonal attraction.'
+  ]
+};
+
+
+
 //1.4 version update: Added interior mode switching and environment switching. The interior is now a separate group, and the procedural shell is hidden when the Blender model is loaded. The camera controls have been refined for better user experience, especially on mobile devices with motion controls.
 const actions={
   interior:['LIVING','GARDEN','FITNESS'],
   structure:['SOLAR','RAINWATER'],
   applications:['ROOFTOP','WINTER','PARK','HIGHWAY']
 };
+
+
+
+//1.10 version
+function updateInteriorInfo(mode) {
+  const info = interiorInfo[mode];
+
+  if (!info) return;
+
+  $('interior-title').textContent = info[0];
+  $('interior-description').textContent = info[1];
+}
+
 
 
 //1.5 version
@@ -1509,6 +1542,15 @@ function setView(next) {
   // 2. 更新当前视角
   view = next;
   window.ADAPT_CURRENT_VIEW = next;
+
+
+  //1.10 version
+  $('interior-info').hidden = next !== 'interior';
+
+  if (next === 'interior') {
+    updateInteriorInfo(currentInteriorMode);
+  }
+
 
   // 3. 更新 Lenny 的自适应建筑系统
   adaptive.setView(next);
@@ -1566,7 +1608,9 @@ function setView(next) {
       b.dataset.action = action;
 
       b.textContent = next === 'applications'
-        ? applicationLabels[action]
+      ? applicationLabels[action]
+      : next === 'interior'
+        ? interiorInfo[action][0]
         : action;
 
       b.onclick = () => selectAction(action, b);
@@ -1580,7 +1624,7 @@ function setView(next) {
       for (const b of $('modes').children) {
         b.classList.toggle(
           'active',
-          b.textContent === currentInteriorMode
+          b.dataset.action === currentInteriorMode
         );
       }
     }
@@ -1626,7 +1670,13 @@ function selectAction(action, button) {
 
     button.classList.add('active');
 
+    
+    //1.10 version
+    updateInteriorInfo(action);
+
     startRoomTransition(action);
+
+
     return;
   }
 
