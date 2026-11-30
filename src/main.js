@@ -804,28 +804,564 @@ function makeInterior(mode) {
 
 makeInterior('LIVING');
 const stars=new THREE.BufferGeometry();const pts=[];for(let i=0;i<900;i++)pts.push((Math.random()-.5)*150,Math.random()*65-5,(Math.random()-.5)*150);stars.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0x77a7b4,size:.045,transparent:true,opacity:.6})));
+
+//1.6 version
+// ===== CN TOWER ENVIRONMENT MODEL =====
+
+let cnTowerModel = null;
+let currentEnvironmentType = 'ROOFTOP';
+
+const cnTowerRoot = new THREE.Group();
+cnTowerRoot.name = 'CNTowerEnvironment';
+cnTowerRoot.visible = false;
+
+scene.add(cnTowerRoot);
+
+async function loadCNTower() {
+  const loader = new GLTFLoader();
+
+  try {
+    const gltf = await loader.loadAsync(
+      './public/models/CNTower.glb'
+    );
+
+    cnTowerModel = gltf.scene;
+    cnTowerModel.name = 'CNTower';
+
+    // 保留 Blender 导出的原始变换
+    cnTowerModel.updateMatrixWorld(true);
+
+    const towerBounds = new THREE.Box3()
+      .setFromObject(cnTowerModel);
+
+    const towerCenter = towerBounds.getCenter(
+      new THREE.Vector3()
+    );
+
+    // 水平方向自动居中，保留原始高度
+    // CN Tower 位置
+    cnTowerRoot.position.set(0, 10, 0);
+
+    // CN Tower 缩放
+    cnTowerRoot.scale.set(1, 1, 1);
+
+    // CN Tower 旋转
+    cnTowerRoot.rotation.set(0, 0, 0);
+
+
+    cnTowerRoot.add(cnTowerModel);
+
+    cnTowerRoot.visible =
+      currentEnvironmentType === 'ROOFTOP';
+
+    console.log('CN Tower loaded successfully');
+    
+    
+    // 1.6 version
+    if (
+      view === 'applications' &&
+      adaptive.mode() === 'ROOFTOP'
+    ) {
+      applicationCamera('ROOFTOP');
+    }
+
+
+  } catch (error) {
+    console.error('Failed to load CN Tower:', error);
+  }
+}
+
+
+//1.6 version
+// ===== ROOFTOP CITY MODEL =====
+
+let cityModel = null;
+
+const cityRoot = new THREE.Group();
+
+cityRoot.name = 'RooftopCity';
+cityRoot.visible = false;
+
+scene.add(cityRoot);
+
+async function loadCity() {
+
+  const loader = new GLTFLoader();
+
+  try {
+
+    const gltf = await loader.loadAsync(
+      './public/models/City.glb'
+    );
+
+    cityModel = gltf.scene;
+    cityModel.name = 'City';
+
+    cityRoot.add(cityModel);
+
+    console.log('City loaded successfully');
+
+  } catch (error) {
+
+    console.error('Failed to load City:', error);
+
+  }
+}
+
+loadCity();
+
+
+//1.7 version
+// ===== WINTER BUILDING MODEL =====
+
+let winterBuildingModel = null;
+
+const winterBuildingRoot = new THREE.Group();
+
+winterBuildingRoot.name = 'WinterBuilding';
+winterBuildingRoot.visible = false;
+
+scene.add(winterBuildingRoot);
+
+async function loadWinterBuilding() {
+
+  const loader = new GLTFLoader();
+
+  try {
+
+    const gltf = await loader.loadAsync(
+      './public/models/WinterBuilding.glb'
+    );
+
+    winterBuildingModel = gltf.scene;
+
+    // 主体建筑坐标
+    winterBuildingRoot.position.set(0, 0, 0);
+
+    // 主体建筑缩放
+    winterBuildingRoot.scale.set(1, 1, 1);
+
+    // 主体建筑旋转
+    winterBuildingRoot.rotation.set(0, 0, 0);
+
+    winterBuildingRoot.add(winterBuildingModel);
+
+    console.log('Winter Building loaded');
+
+    if (
+      view === 'applications' &&
+      adaptive.mode() === 'WINTER'
+    ) {
+      applicationCamera('WINTER');
+    }
+
+  } catch (error) {
+
+    console.error(
+      'Failed to load Winter Building:',
+      error
+    );
+
+  }
+}
+
+loadWinterBuilding();
+
+// ===== WINTER ENVIRONMENT MODEL =====
+
+let winterSceneModel = null;
+
+const winterSceneRoot = new THREE.Group();
+
+winterSceneRoot.name = 'WinterScene';
+winterSceneRoot.visible = false;
+
+scene.add(winterSceneRoot);
+
+async function loadWinterScene() {
+
+  const loader = new GLTFLoader();
+
+  try {
+
+    const gltf = await loader.loadAsync(
+      './public/models/WinterScene.glb'
+    );
+
+    winterSceneModel = gltf.scene;
+
+    // 外部环境坐标
+    winterSceneRoot.position.set(0, 0, 0);
+
+    // 外部环境缩放
+    winterSceneRoot.scale.set(1, 1, 1);
+
+    // 外部环境旋转
+    winterSceneRoot.rotation.set(0, 0, 0);
+
+    winterSceneRoot.add(winterSceneModel);
+
+    console.log('Winter Scene loaded');
+
+  } catch (error) {
+
+    console.error(
+      'Failed to load Winter Scene:',
+      error
+    );
+
+  }
+}
+
+loadWinterScene();
+
+
+
+
 function clearEnvironment(){while(environment.children.length){const m=environment.children[0];environment.remove(m);m.geometry?.dispose();if(m.material){(Array.isArray(m.material)?m.material:[m.material]).forEach(v=>v.dispose())}}}
-function makeEnvironment(type){clearEnvironment();let color=0x123443,ground=0x193c47; if(type==='WINTER'){color=0x9bbbd2;ground=0xc4d8e0}else if(type==='PARK'){color=0x34594b;ground=0x345344}else if(type==='ROOFTOP'){color=0x262c28;ground=0x343c33}if(type==='HIGHWAY'){color=0x54717f;ground=0x35474b}scene.background=new THREE.Color(color);scene.fog.color.setHex(color);const land=new THREE.Mesh(new THREE.CylinderGeometry(70,70,.45,80),new THREE.MeshStandardMaterial({color:ground,roughness:.95}));land.position.y=-.45;environment.add(land);if(type==='HIGHWAY'){
-  const road=new THREE.Mesh(new THREE.BoxGeometry(13,.08,140),new THREE.MeshStandardMaterial({color:0x263139,roughness:.95}));road.position.y=-.16;environment.add(road);
-  for(let i=-12;i<=12;i++){const mark=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,2.5),new THREE.MeshBasicMaterial({color:0xe9deaa}));mark.position.set(0,-.105,i*5.2);environment.add(mark)}
-  for(const x of [-6,6]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,140),new THREE.MeshBasicMaterial({color:0xd4dfdc}));edge.position.set(x,-.105,0);environment.add(edge)}
-}if(type==='ROOFTOP'){for(let i=0;i<34;i++){let a=i*2.4,r=14+(i%5)*5;const h=3+(i*7%18);const m=new THREE.Mesh(new THREE.BoxGeometry(2+(i%3),h,2+(i%4)),new THREE.MeshStandardMaterial({color:0x343a35,metalness:.2}));m.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r);environment.add(m)}}if(type==='PARK'){for(let i=0;i<60;i++){let a=i*2.4,r=9+(i%9)*3;const m=new THREE.Mesh(new THREE.ConeGeometry(.5+(i%3)*.2,2+(i%5),6),new THREE.MeshStandardMaterial({color:0x25554c}));m.position.set(Math.cos(a)*r,1,Math.sin(a)*r);environment.add(m)}}if(type==='WINTER'){for(let i=0;i<26;i++){let a=i*2.4,r=10+(i%7)*3;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1+(i%3),0),new THREE.MeshStandardMaterial({color:0xe3f4fa,roughness:.9}));m.scale.y=.35;m.position.set(Math.cos(a)*r,.2,Math.sin(a)*r);environment.add(m)}}}
+
+
+//1.6 version
+function makeEnvironment(type) {
+
+  clearEnvironment();
+
+  currentEnvironmentType = type;
+
+  // 控制 CN Tower 的显示
+  cnTowerRoot.visible = type === 'ROOFTOP';
+
+  let color = 0x123443;
+  let ground = 0x193c47;
+
+  if (type === 'WINTER') {
+    color = 0x9bbbd2;
+    ground = 0xc4d8e0;
+  } else if (type === 'PARK') {
+    color = 0x34594b;
+    ground = 0x345344;
+  } else if (type === 'ROOFTOP') {
+    color = 0x262c28;
+    ground = 0x343c33;
+  } else if (type === 'HIGHWAY') {
+    color = 0x54717f;
+    ground = 0x35474b;
+  }
+
+  scene.background = new THREE.Color(color);
+  scene.fog.color.setHex(color);
+
+  // 地面
+  const land = new THREE.Mesh(
+    new THREE.CylinderGeometry(70, 70, .45, 80),
+    new THREE.MeshStandardMaterial({
+      color: ground,
+      roughness: .95
+    })
+  );
+
+  land.position.y = -.45;
+  environment.add(land);
+
+
+
+
+  // ===== ORIGINAL CITY BACKGROUND =====
+
+if (type === 'ROOFTOP') {
+
+  for (let i = 0; i < 34; i++) {
+
+    const a = i * Math.PI * 2 / 34;
+
+    const r = 18 + (i % 5) * 3;
+
+    const h = 3 + (i % 7) * 2;
+
+    const building = new THREE.Mesh(
+
+      new THREE.BoxGeometry(
+        3 + (i % 3),
+        h,
+        3 + (i % 4)
+      ),
+
+      new THREE.MeshStandardMaterial({
+        color: 0x34464b,
+        roughness: .85
+      })
+
+    );
+
+    building.position.set(
+      Math.cos(a) * r,
+      h / 2,
+      Math.sin(a) * r
+    );
+
+    environment.add(building);
+
+  }
+
+}
+
+
+// ===== ORIGINAL CITY BACKGROUND =====
+
+if (type === 'ROOFTOP') {
+
+  for (let i = 0; i < 34; i++) {
+
+    const a = i * Math.PI * 2 / 34;
+
+    const r = 18 + (i % 5) * 3;
+
+    const h = 3 + (i % 7) * 2;
+
+    const building = new THREE.Mesh(
+
+      new THREE.BoxGeometry(
+        3 + (i % 3),
+        h,
+        3 + (i % 4)
+      ),
+
+      new THREE.MeshStandardMaterial({
+        color: 0x34464b,
+        roughness: .85
+      })
+
+    );
+
+    building.position.set(
+      Math.cos(a) * r,
+      h / 2,
+      Math.sin(a) * r
+    );
+
+    environment.add(building);
+
+  }
+
+}
+
+
+  // HIGHWAY
+  if (type === 'HIGHWAY') {
+
+    const road = new THREE.Mesh(
+      new THREE.BoxGeometry(13, .08, 140),
+      new THREE.MeshStandardMaterial({
+        color: 0x263139,
+        roughness: .95
+      })
+    );
+
+    road.position.y = -.16;
+    environment.add(road);
+
+    for (let i = -12; i <= 12; i++) {
+
+      const mark = new THREE.Mesh(
+        new THREE.BoxGeometry(.12, .02, 2.5),
+        new THREE.MeshBasicMaterial({
+          color: 0xe9deaa
+        })
+      );
+
+      mark.position.set(0, -.105, i * 5.2);
+      environment.add(mark);
+    }
+
+    for (const x of [-6, 6]) {
+
+      const edge = new THREE.Mesh(
+        new THREE.BoxGeometry(.12, .02, 140),
+        new THREE.MeshBasicMaterial({
+          color: 0xd4dfdc
+        })
+      );
+
+      edge.position.set(x, -.105, 0);
+      environment.add(edge);
+    }
+  }
+
+  // PARK
+  if (type === 'PARK') {
+
+    for (let i = 0; i < 60; i++) {
+
+      let a = i * 2.4;
+      let r = 9 + (i % 9) * 3;
+
+      const m = new THREE.Mesh(
+        new THREE.ConeGeometry(
+          .5 + (i % 3) * .2,
+          2 + (i % 5),
+          6
+        ),
+        new THREE.MeshStandardMaterial({
+          color: 0x25554c
+        })
+      );
+
+      m.position.set(
+        Math.cos(a) * r,
+        1,
+        Math.sin(a) * r
+      );
+
+      environment.add(m);
+    }
+  }
+
+  // WINTER
+  if (type === 'WINTER') {
+
+    for (let i = 0; i < 26; i++) {
+
+      let a = i * 2.4;
+      let r = 10 + (i % 7) * 3;
+
+      const m = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(
+          1 + (i % 3),
+          0
+        ),
+        new THREE.MeshStandardMaterial({
+          color: 0xe3f4fa,
+          roughness: .9
+        })
+      );
+
+      m.scale.y = .35;
+
+      m.position.set(
+        Math.cos(a) * r,
+        .2,
+        Math.sin(a) * r
+      );
+
+      environment.add(m);
+    }
+  }
+}
+
 makeEnvironment('ROOFTOP');
+loadCNTower();
+
+
 const orbit=new OrbitControls(camera,canvas);orbit.enableDamping=true;orbit.dampingFactor=.065;orbit.minDistance=7;orbit.maxDistance=35;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,1,0);orbit.enabled=false;
 let view='home',transition=null,gyroEnabled=false,gyroBase=null,deviceAngles=null,interiorYaw=0,interiorPitch=0,dragging=false,lastPointer=null,gyroOrbitOffset=0;
 const adaptive=createAdaptiveSystem({scene,domeRoot,onApplicationView:applicationCamera});
 const targets={home:{p:[11,6,16],t:[0,1.7,0]},interior:{p:[0,1.75,.2],t:[0,1.75,-3]},structure:{p:[5.3,4.2,8],t:[0,2.3,0]},applications:{p:[12,7.5,16],t:[0,2,0]}};
-function applicationCamera(mode){
-  const s=SCENE_SIZING[mode];
-  const bounds=new THREE.Box3(
-    new THREE.Vector3(-s.halfWidth-.4,-.2,-s.halfDepth-.4),
-    new THREE.Vector3(s.halfWidth+.4,s.floorY+s.height+.2,s.halfDepth+.4+(mode==='HIGHWAY'?CAB_EXTENSION:0))
+
+
+//1.6 version
+function applicationCamera(mode) {
+
+
+    //1.7 version
+    // WINTER 专属相机
+  if (mode === 'WINTER' && winterBuildingModel) {
+
+    winterBuildingRoot.updateWorldMatrix(true, true);
+
+    const bounds = new THREE.Box3()
+      .setFromObject(winterBuildingRoot);
+
+    const center = bounds.getCenter(
+      new THREE.Vector3()
+    );
+
+    const direction = new THREE.Vector3(
+      .62, .35, .86
+    ).normalize();
+
+    targets.applications = fitCamera(
+      bounds,
+      center,
+      direction,
+      7
+    );
+
+    if (view === 'applications') {
+      moveCamera('applications', 800);
+    }
+
+    return;
+  }
+
+
+  // CN Tower 专属相机
+  if (mode === 'ROOFTOP' && cnTowerModel) {
+
+    cnTowerModel.updateWorldMatrix(true, true);
+
+    const bounds = new THREE.Box3()
+      .setFromObject(cnTowerModel);
+
+    const center = bounds.getCenter(
+      new THREE.Vector3()
+    );
+
+    const direction = new THREE.Vector3(
+      .62, .25, .86
+    ).normalize();
+
+    targets.applications = fitCamera(
+      bounds,
+      center,
+      direction,
+      7
+    );
+
+    if (view === 'applications') {
+      moveCamera('applications', 800);
+    }
+
+    return;
+  }
+
+  // 其他场景保留原有相机
+  const s = SCENE_SIZING[mode];
+
+  const bounds = new THREE.Box3(
+    new THREE.Vector3(
+      -s.halfWidth-.4,
+      -.2,
+      -s.halfDepth-.4
+    ),
+    new THREE.Vector3(
+      s.halfWidth+.4,
+      s.floorY+s.height+.2,
+      s.halfDepth+.4+
+      (mode==='HIGHWAY'?CAB_EXTENSION:0)
+    )
   );
-  const center=bounds.getCenter(new THREE.Vector3());
-  const direction=new THREE.Vector3(.62,.66,.86).normalize();
-  targets.applications=fitCamera(bounds,center,direction,7);
-  if(view==='applications')moveCamera('applications',800);
+
+  const center = bounds.getCenter(
+    new THREE.Vector3()
+  );
+
+  const direction = new THREE.Vector3(
+    .62,.66,.86
+  ).normalize();
+
+  targets.applications = fitCamera(
+    bounds,
+    center,
+    direction,
+    7
+  );
+
+  if (view === 'applications') {
+    moveCamera('applications', 800);
+  }
 }
+
+
 function fitCamera(bounds,center,direction,minimumDistance){
   const right=new THREE.Vector3(0,1,0).cross(direction).normalize();
   const up=new THREE.Vector3().crossVectors(direction,right);
@@ -1025,6 +1561,36 @@ function render(now) {
   // 5. 临时诊断：强制显示建筑父级
   // 用于确认是否是 domeRoot 被其他系统隐藏
   domeRoot.visible = true;
+
+
+  //1.7 version
+  //1.6 version
+  // ===== APPLICATION MODEL VISIBILITY =====
+
+  // 视角3-1
+  const isRooftopApplication =
+    view === 'applications' &&
+    currentEnvironmentType === 'ROOFTOP';
+
+  // 视角3-2
+  const isWinterApplication =
+    view === 'applications' &&
+    currentEnvironmentType === 'WINTER';
+
+  // ROOFTOP 主体建筑和环境
+  cnTowerRoot.visible = isRooftopApplication;
+  cityRoot.visible = isRooftopApplication;
+
+  // WINTER 主体建筑和环境
+  winterBuildingRoot.visible = isWinterApplication;
+  winterSceneRoot.visible = isWinterApplication;
+
+  // 隐藏原本代码生成的环境和地面
+  environment.visible = !(
+    isRooftopApplication ||
+    isWinterApplication
+  );
+
 
   // 6. 主页摄像机
   if (view === 'home' && !transition) {

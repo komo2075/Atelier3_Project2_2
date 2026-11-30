@@ -180,12 +180,36 @@ export function createAdaptiveSystem({scene, domeRoot, onApplicationView}) {
     cycles.tick(now);
     serviceScenes.tick(now);
     detail.visible=view==='structure'&&!serviceScenes.isActive();
+    
+    
+    //1，6 version
     if(view==='applications'){
-      const showOriginal=(mode==='ROOFTOP'||mode==='WINTER')&&fullDomeLoaded;
-      const sizing=SCENE_SIZING[mode];originalHabitat.scale.set(sizing.halfWidth/5,sizing.height/4.9,sizing.halfDepth/5);
-      surfacePanels.visible=!showOriginal;
-      originalHabitat.visible=showOriginal;
+
+
+      //1.7 version
+      // ROOFTOP 使用独立的 CN Tower 模型
+      habitat.visible =
+      mode !== 'ROOFTOP' &&
+      mode !== 'WINTER';
+      
+
+      const showOriginal =
+        mode === 'WINTER' && fullDomeLoaded;
+
+      const sizing = SCENE_SIZING[mode];
+
+      originalHabitat.scale.set(
+        sizing.halfWidth / 5,
+        sizing.height / 4.9,
+        sizing.halfDepth / 5
+      );
+
+      surfacePanels.visible = !showOriginal;
+      originalHabitat.visible = showOriginal;
+ 
     }else{
+
+
       layers.forEach((layer,i)=>{
         layer.visible=selected<0||selected===i;
         const offset=layerOffset(i);
