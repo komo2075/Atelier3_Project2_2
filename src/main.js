@@ -930,7 +930,7 @@ async function loadWinterBuilding() {
   try {
 
     const gltf = await loader.loadAsync(
-      './public/models/WinterBuilding.glb'
+      './public/models/Winterbuilding.glb'
     );
 
     winterBuildingModel = gltf.scene;
