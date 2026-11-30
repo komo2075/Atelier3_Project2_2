@@ -1470,7 +1470,7 @@ const descriptions = {
   interior: [
     '01 / INTERIOR',
     'INSIDE THE DOME',
-    'Look around with your phone or drag. Change the activity mode.'
+    'The home, community, and large-scale venue versions can use the same modular design language and connection system, while varying in scale, equipment, and management. The home version focuses on convenience and personal control; the community version emphasizes shared use and multiple activities; and the large-scale venue version is designed to expand into larger spaces with distinct activity zones. Each version can work independently, or they could eventually connect as a network, sharing activities, equipment, and space across locations. Users choose an activity, and the system adjusts the layout and indoor environment to suit it.    '
   ],
 
   structure: [
