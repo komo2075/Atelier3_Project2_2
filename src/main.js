@@ -1016,6 +1016,128 @@ async function loadWinterScene() {
 loadWinterScene();
 
 
+//1.8 version
+// ===== PARK ENVIRONMENT MODEL =====
+
+let parkSceneModel = null;
+
+const parkSceneRoot = new THREE.Group();
+
+parkSceneRoot.name = 'ParkScene';
+parkSceneRoot.visible = false;
+
+scene.add(parkSceneRoot);
+
+async function loadParkScene() {
+
+  const loader = new GLTFLoader();
+
+  try {
+
+    const gltf = await loader.loadAsync(
+      './public/models/ParkScene.glb'
+    );
+
+    parkSceneModel = gltf.scene;
+
+    // PARK 环境坐标
+    parkSceneRoot.position.set(0, -5.5, 0);
+
+    // PARK 环境缩放
+    parkSceneRoot.scale.set(35, 35, 35);
+
+    // PARK 环境旋转
+    parkSceneRoot.rotation.set(0, Math.PI, 0);
+
+    parkSceneRoot.add(parkSceneModel);
+
+
+const parkDebug = document.createElement('div');
+
+parkDebug.style.cssText = `
+  position: fixed;
+  top: 100px;
+  left: 20px;
+  z-index: 99999;
+  background: black;
+  color: white;
+  padding: 15px;
+  font-size: 14px;
+  pointer-events: none;
+`;
+
+parkDebug.innerText =
+  'PARK Center: ' +
+  parkCenter.toArray().map(n => n.toFixed(2)).join(', ') +
+  '\nPARK Size: ' +
+  parkSize.toArray().map(n => n.toFixed(2)).join(', ');
+
+document.body.appendChild(parkDebug);
+
+
+
+
+
+
+
+
+
+    console.log('Park Scene loaded');
+
+  } catch (error) {
+
+    console.error('Failed to load Park Scene:', error);
+
+  }
+}
+
+loadParkScene();
+
+
+// ===== HIGHWAY ENVIRONMENT MODEL =====
+
+let highwaySceneModel = null;
+
+const highwaySceneRoot = new THREE.Group();
+
+highwaySceneRoot.name = 'HighwayScene';
+highwaySceneRoot.visible = false;
+
+scene.add(highwaySceneRoot);
+
+async function loadHighwayScene() {
+
+  const loader = new GLTFLoader();
+
+  try {
+
+    const gltf = await loader.loadAsync(
+      './public/models/HighwayScene.glb'
+    );
+
+    highwaySceneModel = gltf.scene;
+
+    // HIGHWAY 环境坐标
+    highwaySceneRoot.position.set(0, 0, 0);
+
+    // HIGHWAY 环境缩放
+    highwaySceneRoot.scale.set(1, 1, 1);
+
+    // HIGHWAY 环境旋转
+    highwaySceneRoot.rotation.set(0, 0, 0);
+
+    highwaySceneRoot.add(highwaySceneModel);
+
+    console.log('Highway Scene loaded');
+
+  } catch (error) {
+
+    console.error('Failed to load Highway Scene:', error);
+
+  }
+}
+
+loadHighwayScene();
 
 
 function clearEnvironment(){while(environment.children.length){const m=environment.children[0];environment.remove(m);m.geometry?.dispose();if(m.material){(Array.isArray(m.material)?m.material:[m.material]).forEach(v=>v.dispose())}}}
@@ -1067,46 +1189,6 @@ function makeEnvironment(type) {
 
 
   // ===== ORIGINAL CITY BACKGROUND =====
-
-if (type === 'ROOFTOP') {
-
-  for (let i = 0; i < 34; i++) {
-
-    const a = i * Math.PI * 2 / 34;
-
-    const r = 18 + (i % 5) * 3;
-
-    const h = 3 + (i % 7) * 2;
-
-    const building = new THREE.Mesh(
-
-      new THREE.BoxGeometry(
-        3 + (i % 3),
-        h,
-        3 + (i % 4)
-      ),
-
-      new THREE.MeshStandardMaterial({
-        color: 0x34464b,
-        roughness: .85
-      })
-
-    );
-
-    building.position.set(
-      Math.cos(a) * r,
-      h / 2,
-      Math.sin(a) * r
-    );
-
-    environment.add(building);
-
-  }
-
-}
-
-
-// ===== ORIGINAL CITY BACKGROUND =====
 
 if (type === 'ROOFTOP') {
 
@@ -1568,27 +1650,50 @@ function render(now) {
   // ===== APPLICATION MODEL VISIBILITY =====
 
   // 视角3-1
+  // ===== APPLICATION MODEL VISIBILITY =====
+
+  // 视角3-1 ROOFTOP
   const isRooftopApplication =
     view === 'applications' &&
     currentEnvironmentType === 'ROOFTOP';
 
-  // 视角3-2
+  // 视角3-2 WINTER
   const isWinterApplication =
     view === 'applications' &&
     currentEnvironmentType === 'WINTER';
 
-  // ROOFTOP 主体建筑和环境
+  // 视角3-3 PARK
+  const isParkApplication =
+    view === 'applications' &&
+    currentEnvironmentType === 'PARK';
+
+  // 视角3-4 HIGHWAY
+  const isHighwayApplication =
+    view === 'applications' &&
+    currentEnvironmentType === 'HIGHWAY';
+
+
+  // ROOFTOP
   cnTowerRoot.visible = isRooftopApplication;
   cityRoot.visible = isRooftopApplication;
 
-  // WINTER 主体建筑和环境
+  // WINTER
   winterBuildingRoot.visible = isWinterApplication;
   winterSceneRoot.visible = isWinterApplication;
 
-  // 隐藏原本代码生成的环境和地面
+  // PARK
+  parkSceneRoot.visible = isParkApplication;
+
+  // HIGHWAY
+  highwaySceneRoot.visible = isHighwayApplication;
+
+
+  // 原代码生成的环境
   environment.visible = !(
     isRooftopApplication ||
-    isWinterApplication
+    isWinterApplication ||
+    isParkApplication ||
+    isHighwayApplication
   );
 
 
