@@ -148,3 +148,28 @@ body.exploring #hud{top:max(75px,calc(env(safe-area-inset-top) + 57px))}
   }
 
 }
+
+/* 1.12 version - Unified homepage background */
+
+#hero,
+#info {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+main {
+  background: linear-gradient(
+    to right,
+    rgba(7, 18, 29, 0.8) 0%,
+    rgba(7, 18, 29, 0.4) 25%,
+    rgba(7, 18, 29, 0) 45%
+  );
+}
+
+@media (max-width: 700px) {
+  main {
+    background: rgba(7, 18, 29, 0.35);
+  }
+}
