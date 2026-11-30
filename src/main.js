@@ -1463,7 +1463,30 @@ function fitCamera(bounds,center,direction,minimumDistance){
 }
 function moveCamera(key,duration=1450){if(matchMedia('(prefers-reduced-motion: reduce)').matches)duration=0;const t=targets[key];transition={start:performance.now(),duration,fromP:camera.position.clone(),toP:new THREE.Vector3(...t.p),fromT:orbit.target.clone(),toT:new THREE.Vector3(...t.t)};orbit.enabled=false}
 function toast(message){$('toast').textContent=message;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3500)}
-const descriptions={interior:['01 / INTERIOR','INSIDE THE DOME','Look around with your phone or drag. Change the activity mode.'],structure:['02 / TECHNOLOGY','MODULAR SYSTEM','One hexagonal module. Five working layers. Choose a layer to inspect it, or select a function to follow its cycle.'],applications:['03 / APPLICATIONS','ONE SYSTEM. MANY FORMS.','Change the environment. Watch the same modular skin reconfigure into a habitat, tent or mobile cabin.']};
+
+
+//1.9 version
+const descriptions = {
+  interior: [
+    '01 / INTERIOR',
+    'INSIDE THE DOME',
+    'Look around with your phone or drag. Change the activity mode.'
+  ],
+
+  structure: [
+    '02 / TECHNOLOGY',
+    'MODULAR SYSTEM',
+    'One hexagonal module. Five working layers. Choose a layer to inspect it, or select a function to follow its cycle.'
+  ],
+
+  applications: [
+    '03 / APPLICATIONS',
+    'ONE SYSTEM. MANY FORMS.',
+    'This scene shows how ADAPT’s modular system can work across different environments and uses—from landmark architecture and extreme weather to quick-setup shelters and mobile spaces. Each scenario highlights a different strength: architectural potential, environmental adaptability, ease of use, and versatility.'
+  ]
+};
+
+
 
 
 //1.4 version update: Added interior mode switching and environment switching. The interior is now a separate group, and the procedural shell is hidden when the Blender model is loaded. The camera controls have been refined for better user experience, especially on mobile devices with motion controls.
@@ -1526,17 +1549,31 @@ function setView(next) {
     // 清除旧按钮
     $('modes').replaceChildren();
 
+    
+    //1.9 version
     // 创建当前视角对应的按钮
+    const applicationLabels = {
+      ROOFTOP: 'ARCHITECTURAL POTENTIAL',
+      WINTER: 'EXTREME ADAPTABILITY',
+      PARK: 'EASE OF USE',
+      HIGHWAY: 'VERSATILITY'
+    };
+
     for (const action of actions[next]) {
 
       const b = document.createElement('button');
 
-      b.textContent = action;
+      b.dataset.action = action;
+
+      b.textContent = next === 'applications'
+        ? applicationLabels[action]
+        : action;
 
       b.onclick = () => selectAction(action, b);
 
       $('modes').appendChild(b);
     }
+
 
     // 9. 视角1：高亮当前房间
     if (next === 'interior') {
@@ -1553,7 +1590,7 @@ function setView(next) {
       for (const b of $('modes').children) {
         b.classList.toggle(
           'active',
-          b.textContent === adaptive.mode()
+          b.dataset.action === adaptive.mode()
         );
       }
     }
