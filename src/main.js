@@ -1498,15 +1498,42 @@ const actions={
 };
 
 
-
+//1.16 version
 //1.10 version
+const interiorImages = {
+  LIVING: {
+    src: new URL('../assets/images/view1/living-room-wide.png', import.meta.url).href,
+    alt: 'Wide view of the home version inside the dome',
+  },
+  GARDEN: {
+    src: new URL('../assets/images/view1/garden-wide.png', import.meta.url).href,
+    alt: 'Wide view of the community garden inside the dome',
+  },
+  FITNESS: {
+    src: new URL('../assets/images/view1/fitness-wide.png', import.meta.url).href,
+    alt: 'Wide view of the large-scale fitness venue',
+  },
+};
+
 function updateInteriorInfo(mode) {
   const info = interiorInfo[mode];
-
   if (!info) return;
 
-  $('interior-title').textContent = info[0];
+  const title = $('interior-title');
+  title.textContent = info[0];
   $('interior-description').textContent = info[1];
+
+  let image = $('interior-wide-image');
+
+  if (!image) {
+    image = document.createElement('img');
+    image.id = 'interior-wide-image';
+    image.className = 'view1-room-image';
+    title.after(image);
+  }
+
+  image.alt = interiorImages[mode].alt;
+  image.src = interiorImages[mode].src;
 }
 
 

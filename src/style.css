@@ -185,3 +185,13 @@ body[data-layer-view] #show-all-layers { margin: 0; }
 @media (max-height: 540px) and (orientation: landscape) {
   body[data-layer-view] #modes { grid-template-columns: 1fr; }
 }
+
+
+/* 1.16 version - Interior view image */
+.view1-room-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0 16px;
+  border-radius: 12px;
+}
