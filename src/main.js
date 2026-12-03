@@ -2,6 +2,7 @@ import { CAB_EXTENSION } from './vehicle-exterior.js';
 import { SCENE_SIZING } from './scene-sizing.js';
 import { applyPanelPalette } from './panel-materials.js';
 import { createAdaptiveSystem } from './adaptive-system.js';
+import { technologyLayers } from './technology-layers.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1052,27 +1053,7 @@ async function loadParkScene() {
     parkSceneRoot.add(parkSceneModel);
 
 
-const parkDebug = document.createElement('div');
 
-parkDebug.style.cssText = `
-  position: fixed;
-  top: 100px;
-  left: 20px;
-  z-index: 99999;
-  background: black;
-  color: white;
-  padding: 15px;
-  font-size: 14px;
-  pointer-events: none;
-`;
-
-parkDebug.innerText =
-  'PARK Center: ' +
-  parkCenter.toArray().map(n => n.toFixed(2)).join(', ') +
-  '\nPARK Size: ' +
-  parkSize.toArray().map(n => n.toFixed(2)).join(', ');
-
-document.body.appendChild(parkDebug);
 
 
 
@@ -1476,7 +1457,7 @@ const descriptions = {
   structure: [
     '02 / TECHNOLOGY',
     'MODULAR SYSTEM',
-    'One hexagonal module. Five working layers. Choose a layer to inspect it, or select a function to follow its cycle.'
+    'Explore six systems within one hexagonal module.'
   ],
 
   applications: [
@@ -1512,7 +1493,7 @@ const interiorInfo = {
 //1.4 version update: Added interior mode switching and environment switching. The interior is now a separate group, and the procedural shell is hidden when the Blender model is loaded. The camera controls have been refined for better user experience, especially on mobile devices with motion controls.
 const actions={
   interior:['LIVING','GARDEN','FITNESS'],
-  structure:['SOLAR','RAINWATER'],
+  structure:Object.keys(technologyLayers),
   applications:['ROOFTOP','WINTER','PARK','HIGHWAY']
 };
 
@@ -1611,7 +1592,8 @@ function setView(next) {
       ? applicationLabels[action]
       : next === 'interior'
         ? interiorInfo[action][0]
-        : action;
+        : next === 'structure' ? technologyLayers[action][0] : action;
+      if (next === 'structure') b.setAttribute('aria-pressed', 'false');
 
       b.onclick = () => selectAction(action, b);
 
@@ -1987,13 +1969,11 @@ function layoutStage(){
   }
   const key=[view,view==='structure'?document.body.dataset.layerView:'',left,top,width,height].join(',');if(key===stageKey)return;stageKey=key;
   Object.assign(canvas.style,{inset:'auto',left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
-  Object.assign($('cycle-flow').style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
   if(view==='applications')adaptive.refitView();
   if(view==='structure'){
-    const service=adaptive.serviceBounds();
-    const bounds=service??adaptive.layerBounds();
-    const direction=(service?new THREE.Vector3(.45,.56,1):new THREE.Vector3(-.52,.16,1)).normalize();
+    const bounds = adaptive.layerBounds();
+    const direction = new THREE.Vector3(-.32, .16, 1).normalize();
     targets.structure=fitCamera(bounds,bounds.getCenter(new THREE.Vector3()),direction,5);
     moveCamera('structure',300);
   }
