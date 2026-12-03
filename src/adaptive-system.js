@@ -97,18 +97,45 @@ export function createAdaptiveSystem({scene, domeRoot, onApplicationView}) {
     g.scale.setScalar(1.8);layers.push(g);
   }
   const controls=document.createElement('section');controls.id='adaptive-controls';controls.hidden=true;
-  controls.innerHTML=`<div class="control-heading"><span id="adaptive-label">CONSTRUCTION</span><span class="live-dot">LIVE MODEL</span></div><div id="layer-controls"><button id="show-all-layers" class="thermal-toggle" aria-pressed="true">ALL LAYERS</button><div id="layer-inspection"><div class="layer-list">${specs.map((s,i)=>`<button data-layer="${i}" aria-pressed="false"><i style="background:#${s.color.toString(16)}"></i><span>${s.label}</span><small>${s.name}</small></button>`).join('')}</div><p id="layer-description" hidden aria-live="polite"></p><button id="thermal-toggle" class="thermal-toggle" aria-pressed="false">WINTER RESPONSE</button></div></div><div id="context-controls"><div id="form-name"></div><p id="form-description"></p><div class="form-tags" id="form-tags"></div><button id="inspect-envelope" class="thermal-toggle">INSPECT ENVELOPE</button></div><p class="concept-note">CONCEPT PROTOTYPE. Thermal performance is not engineering-validated.</p>`;
+  controls.innerHTML=`<div class="control-heading"><span id="adaptive-label">CONSTRUCTION</span><span class="live-dot">LIVE MODEL</span></div><div id="layer-controls"><button id="show-all-layers" class="thermal-toggle" aria-pressed="true">ALL LAYERS</button><div id="layer-inspection"><div class="layer-list">${specs.map((s,i)=>`<button data-layer="${i}" aria-pressed="false"><i style="background:#${s.color.toString(16)}"></i><span>${s.label}</span><small>${s.name}</small></button>`).join('')}</div><p id="layer-description" hidden aria-live="polite"></p><button id="thermal-toggle" class="thermal-toggle" aria-pressed="false">WINTER RESPONSE</button></div></div><div id="context-controls"><div id="form-name"></div><p id="form-description"></p><div class="form-tags" id="form-tags"></div><button id="inspect-envelope" style="display: none;" class="thermal-toggle">INSPECT ENVELOPE</button></div><p class="concept-note">CONCEPT PROTOTYPE. Thermal performance is not engineering-validated.</p>`;
   document.body.appendChild(controls);
   const cycles=createServiceCycles(controls.querySelector("#layer-controls"),serviceScenes.show);
   const layerInspection=controls.querySelector('#layer-inspection');
   const layerDescription=controls.querySelector('#layer-description');
   const allLayers=controls.querySelector('#show-all-layers');
-  const formInfo={
-    ROOFTOP:['COMMUNITY DOME','A shared rooftop habitat with a green, blue and teal glass envelope.',['SHARED SPACE','GLASS ENVELOPE','METAL FRAME']],
-    WINTER:['THERMAL POD','An enclosed winter shell with insulated lining.',['ENCLOSED FORM','INSULATED LINING']],
-    PARK:['PARK SHELTER','An A-frame shelter with a continuous tiled roof, ridge and weather-protected entrance.',['A-FRAME','TILED ENVELOPE']],
-    HIGHWAY:['MOBILE HABITAT','A mobile habitat with a separate driving cab, sloped windshield and four wheels. The modular shell wraps the rear living compartment.',['DRIVING CAB','MODULAR REAR SHELL']]
+  
+  
+  
+  //1.9 version
+  const formInfo = {
+    ROOFTOP: [
+      'ARCHITECTURAL POTENTIAL',
+      'Set within a live-scanned Toronto streetscape, ADAPT reimagines the spherical observation pod of the CN Tower with a modular hexagonal envelope. This concept shows how the material could extend beyond compact shelters to become part of premium architecture and defining urban landmarks.',
+      ['SHARED SPACE', 'GLASS ENVELOPE', 'METAL FRAME']
+    ],
+
+    WINTER: [
+      'EXTREME ADAPTABILITY',
+      'When winter conditions make outdoor recreation difficult, ADAPT transforms its enclosed pod into a warm, beach-inspired retreat. By creating an indoor environment tailored to specific activities, it allows people to enjoy experiences such as gardening, exercise, and relaxation beyond their usual season. Rather than simply recreating nature, ADAPT provides the conditions and atmosphere needed to keep these activities accessible throughout the year.',
+      ['ENCLOSED FORM', 'INSULATED LINING']
+    ],
+
+    PARK: [
+      'EASE OF USE',
+      'ADAPT can also take the form of a compact, easy-to-use shelter for parks and outdoor settings. Its modular components are designed to be assembled into a practical enclosed space, offering a flexible place to rest, gather, or take part in activities away from permanent buildings.',
+      ['A-FRAME', 'TILED ENVELOPE']
+    ],
+
+    HIGHWAY: [
+      'VERSATILITY',
+      'Integrated with a mobile base, ADAPT can become a transportable living or recreation space. The same modular envelope can travel between locations and support different uses along the way, showing how the system can move beyond fixed architecture and adapt to life on the road.',
+      ['DRIVING CAB', 'MODULAR REAR SHELL']
+    ]
   };
+
+
+
+
   function selectLayer(index,service=null){
     selected=index;
     document.body.dataset.layerView=service??String(index);
@@ -180,12 +207,36 @@ export function createAdaptiveSystem({scene, domeRoot, onApplicationView}) {
     cycles.tick(now);
     serviceScenes.tick(now);
     detail.visible=view==='structure'&&!serviceScenes.isActive();
+    
+    
+    //1，6 version
     if(view==='applications'){
-      const showOriginal=(mode==='ROOFTOP'||mode==='WINTER')&&fullDomeLoaded;
-      const sizing=SCENE_SIZING[mode];originalHabitat.scale.set(sizing.halfWidth/5,sizing.height/4.9,sizing.halfDepth/5);
-      surfacePanels.visible=!showOriginal;
-      originalHabitat.visible=showOriginal;
+
+
+      //1.7 version
+      // ROOFTOP 使用独立的 CN Tower 模型
+      habitat.visible =
+      mode !== 'ROOFTOP' &&
+      mode !== 'WINTER';
+
+
+      const showOriginal =
+        mode === 'WINTER' && fullDomeLoaded;
+
+      const sizing = SCENE_SIZING[mode];
+
+      originalHabitat.scale.set(
+        sizing.halfWidth / 5,
+        sizing.height / 4.9,
+        sizing.halfDepth / 5
+      );
+
+      surfacePanels.visible = !showOriginal;
+      originalHabitat.visible = showOriginal;
+ 
     }else{
+
+
       layers.forEach((layer,i)=>{
         layer.visible=selected<0||selected===i;
         const offset=layerOffset(i);
